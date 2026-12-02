@@ -40,10 +40,18 @@ select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .room { border-top: 2px solid var(--ink); padding-top: 18px; margin-top: 28px; }
 .room-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .room-name { min-width: 0; }
-.surface { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 20px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.surface { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; padding: 14px 0; }
+.surface:not(:last-child) { border-bottom: 1px solid var(--line); }
+.surface label, .surface input, .surface .unit { font-size: 17px; }
+.surface .entry { margin-top: 6px; }
+.surface input { padding: 8px 10px; }
+.surface .unit { padding-right: 10px; }
 .surface-name { grid-column: 1 / -1; }
-.position-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 14px/1.5 system-ui, sans-serif; color: var(--quiet); }
-.line-sum { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.position-total { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 700 16px/1.5 system-ui, sans-serif; color: var(--ink); }
+.line-sum { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+.room-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 0; font-size: 18px; line-height: 1.35; font-weight: bold; color: var(--ink); }
+.room-total span, .room-sum { min-width: 0; overflow-wrap: anywhere; }
+.room-sum { font-size: 20px; text-align: right; font-variant-numeric: tabular-nums; }
 .general-costs { margin-top: 28px; padding-top: 24px; border-top: 2px solid var(--ink); }
 .actions { display: flex; gap: 20px; align-items: center; margin-top: 23px; flex-wrap: wrap; }
 button { font: 600 18px/1.2 Georgia, serif; padding: 12px 20px; min-height: 46px; cursor: pointer; border-radius: 3px; }
@@ -79,7 +87,8 @@ dd { text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-n
 }
 @media (max-width: 560px) {
   .surface, .fields, .room-picker { grid-template-columns: minmax(0, 1fr); }
-  .surface { gap: 14px; }
+  .surface { gap: 10px; }
+  .surface input { min-height: 42px; }
   .room-picker { gap: 12px; }
   .secondary { width: 100%; }
   .position-total { margin-top: 2px; }

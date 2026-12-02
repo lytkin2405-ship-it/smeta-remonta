@@ -15,7 +15,7 @@
   <div class="workspace">
     <form class="panel" id="calculator" novalidate>
       <h2>Помещения и работы</h2>
-      <p class="hint room-hint" id="rooms-hint">Укажите площадь и цену работ за м² для нужных поверхностей. Пустые позиции и помещения пропускаются. Сумма каждой позиции округляется до копеек.</p>
+      <p class="hint room-hint" id="rooms-hint">Укажите площадь и цену работ за м² для нужных поверхностей. Итог помещения пересчитывается по заполненным позициям. Сумма каждой позиции округляется до копеек.</p>
       <div class="room-picker">
         <div class="field">
           <label for="room-type">Помещение</label>
@@ -75,6 +75,7 @@
       <button type="button" class="remove-room">Удалить</button>
     </div>
     <div class="surfaces"></div>
+    <div class="room-total"><span>Итого по помещению</span><output class="room-sum">—</output></div>
   </section>
 </template>
 <template id="surface-template">

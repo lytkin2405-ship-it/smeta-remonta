@@ -91,6 +91,7 @@ function addRoom(type) {
   heading.id = id + '-name';
   room.setAttribute('aria-labelledby', heading.id);
   room.querySelector('.remove-room').setAttribute('aria-label', 'Удалить помещение «' + name + '»');
+  room.querySelector('.room-sum').setAttribute('aria-label', 'Итого за работы: ' + name);
 
   for (const [index, surfaceName] of surfaceNames.entries()) {
     const row = surfaceTemplate.content.firstElementChild.cloneNode(true);
@@ -156,30 +157,35 @@ function decimalField(input, requiredMessage, validate) {
 function readPosition(row, validate) {
   const areaInput = row.querySelector('[data-field="area"]');
   const rateInput = row.querySelector('[data-field="rate"]');
-  const output = row.querySelector('.line-sum');
   if (!areaInput.value.trim() && !rateInput.value.trim()) {
     for (const input of [areaInput, rateInput]) {
       if (input.hasAttribute('aria-invalid')) setError(input, '');
     }
-    output.value = '—';
     return null;
   }
   const area = decimalField(areaInput, 'Укажите площадь поверхности.', validate);
   const rate = decimalField(rateInput, 'Укажите цену за 1 м².', validate);
-  if (!area || !rate) {
-    output.value = '—';
-    return null;
-  }
+  if (!area || !rate) return null;
   const cost = kopecks(area.value * rate.value, area.scale * rate.scale);
-  output.value = money(cost);
   return { name: row.querySelector('.surface-name').textContent,
     basis: area.label + ' м² × ' + rate.label + ' ₽/м²', cost };
 }
 
-function readRoom(room) {
-  const positions = Array.from(room.querySelectorAll('.surface'), row => readPosition(row, true)).filter(Boolean);
-  return { name: room.querySelector('.room-name').textContent, positions,
-    subtotal: positions.reduce((sum, position) => sum + position.cost, 0n) };
+function displayCost(output, cost) {
+  const value = cost == null ? '—' : money(cost);
+  if (output.value !== value) output.value = value;
+}
+
+function readRoom(room, validate) {
+  const positions = [];
+  for (const row of room.querySelectorAll('.surface')) {
+    const position = readPosition(row, validate);
+    displayCost(row.querySelector('.line-sum'), position?.cost);
+    if (position) positions.push(position);
+  }
+  const subtotal = positions.reduce((sum, position) => sum + position.cost, 0n);
+  displayCost(room.querySelector('.room-sum'), positions.length ? subtotal : null);
+  return { name: room.querySelector('.room-name').textContent, positions, subtotal };
 }
 
 function appendCost(list, label, amount, basis) {
@@ -261,10 +267,10 @@ form.addEventListener('input', event => {
   formatWhileEditing(input, event);
   clearEstimate();
   setError(input, '');
-  const row = input.closest('.surface');
-  if (row) {
+  const room = input.closest('.room');
+  if (room) {
     roomsError.textContent = '';
-    readPosition(row, false);
+    readRoom(room, false);
   }
 });
 form.addEventListener('keydown', event => {
@@ -322,7 +328,7 @@ form.addEventListener('submit', event => {
     roomType.focus();
     return;
   }
-  const items = Array.from(rooms.children, readRoom).filter(room => room.positions.length);
+  const items = Array.from(rooms.children, room => readRoom(room, true)).filter(room => room.positions.length);
   const materials = decimalField(form.elements.materials, '', true);
   const discount = decimalField(form.elements.discount, '', true);
   const firstError = form.querySelector('[aria-invalid="true"]');

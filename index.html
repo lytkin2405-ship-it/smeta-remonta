@@ -10,43 +10,52 @@
 <main>
   <header>
     <div class="mast"><h1>Смета ремонта</h1><span class="ruler" aria-hidden="true"></span></div>
-    <p class="intro">Рассчитайте стоимость отделки стен или пола.</p>
+    <p class="intro">Рассчитайте отделку потолков, полов и стен по помещениям.</p>
   </header>
   <div class="workspace">
     <form class="panel" id="calculator" novalidate>
-      <h2>Параметры работ</h2>
-      <div class="fields">
+      <h2>Помещения и работы</h2>
+      <p class="hint room-hint" id="rooms-hint">Укажите площадь и цену работ за м² для нужных поверхностей. Итог помещения пересчитывается по заполненным позициям. Сумма каждой позиции округляется до копеек.</p>
+      <div class="room-picker">
         <div class="field">
-          <label for="area">Площадь работ</label>
-          <div class="entry"><input id="area" inputmode="decimal" placeholder="18,5" maxlength="48" required aria-describedby="area-unit area-error"><span class="unit" id="area-unit">м²</span></div>
-          <p id="area-error" class="error"></p>
+          <label for="room-type">Помещение</label>
+          <select id="room-type" aria-describedby="rooms-error">
+            <option value="Кухня">Кухня</option>
+            <option value="Комната">Комната</option>
+            <option value="Санузел">Санузел</option>
+            <option value="Прихожая">Прихожая</option>
+          </select>
         </div>
-        <div class="field">
-          <label for="rate">Цена работы</label>
-          <div class="entry"><input id="rate" inputmode="decimal" placeholder="600,00" maxlength="48" required aria-describedby="rate-unit rate-error"><span class="unit" id="rate-unit">₽/м²</span></div>
-          <p id="rate-error" class="error"></p>
-        </div>
-        <div class="field">
-          <label for="materials">Материалы</label>
-          <div class="entry"><input id="materials" inputmode="decimal" placeholder="0,00" maxlength="48" aria-describedby="materials-unit materials-error"><span class="unit" id="materials-unit">₽</span></div>
-          <p id="materials-error" class="error"></p>
-        </div>
-        <div class="field">
-          <label for="discount">Скидка</label>
-          <div class="entry"><input id="discount" inputmode="decimal" placeholder="0" maxlength="48" aria-describedby="discount-unit discount-error"><span class="unit" id="discount-unit">%</span></div>
-          <p id="discount-error" class="error"></p>
-        </div>
+        <button type="button" class="secondary" id="add-room">Добавить помещение</button>
       </div>
-      <p class="hint">Укажите площадь отделки и цену за 1 м². Материалы вводите общей суммой. Скидка действует на работы и материалы.</p>
+      <p id="rooms-error" class="error" role="alert"></p>
+      <div id="rooms" aria-describedby="rooms-hint"></div>
+      <div class="general-costs">
+        <h3>Материалы и скидка</h3>
+        <div class="fields">
+          <div class="field">
+            <label for="materials">Материалы</label>
+            <div class="entry"><input id="materials" inputmode="decimal" placeholder="0,00" maxlength="48" aria-describedby="materials-unit materials-error"><span class="unit" id="materials-unit">₽</span></div>
+            <p id="materials-error" class="error"></p>
+          </div>
+          <div class="field">
+            <label for="discount">Скидка</label>
+            <div class="entry"><input id="discount" inputmode="decimal" placeholder="0" maxlength="48" aria-describedby="discount-unit discount-error"><span class="unit" id="discount-unit">%</span></div>
+            <p id="discount-error" class="error"></p>
+          </div>
+        </div>
+        <p class="hint">Материалы вводите общей суммой для всех помещений. Скидка действует на работы и материалы.</p>
+      </div>
       <div class="actions"><button class="primary" type="submit">Рассчитать</button><button type="reset" class="reset">Сбросить</button></div>
     </form>
     <section class="panel receipt" aria-labelledby="receipt-heading">
-      <h2 id="receipt-heading">Ваша смета</h2>
+      <h2 id="receipt-heading" tabindex="-1">Ваша смета</h2>
       <div id="summary" aria-live="polite">
         <p class="price" id="total">—</p>
         <p class="hint" id="empty">Введите параметры и нажмите «Рассчитать».</p>
-        <dl class="breakdown" id="details" hidden>
-          <div><dt>Работы <span class="basis" id="basis"></span></dt><dd id="labor-cost"></dd></div>
+        <div id="room-details"></div>
+        <dl class="breakdown totals" id="details" hidden>
+          <div><dt>Итого за работы</dt><dd id="labor-cost"></dd></div>
           <div><dt>Материалы</dt><dd id="materials-cost"></dd></div>
           <div><dt id="discount-label">Скидка</dt><dd id="saving"></dd></div>
         </dl>
@@ -59,6 +68,32 @@
     </section>
   </div>
 </main>
+<template id="room-template">
+  <section class="room">
+    <div class="room-heading">
+      <h3 class="room-name"></h3>
+      <button type="button" class="remove-room">Удалить</button>
+    </div>
+    <div class="surfaces"></div>
+    <div class="room-total"><span>Итого по помещению</span><output class="room-sum">—</output></div>
+  </section>
+</template>
+<template id="surface-template">
+  <section class="surface">
+    <h4 class="surface-name"></h4>
+    <div class="field">
+      <label data-label="area">Площадь</label>
+      <div class="entry"><input type="text" data-field="area" inputmode="decimal" placeholder="18,5" maxlength="48"><span class="unit">м²</span></div>
+      <p class="error" data-error="area"></p>
+    </div>
+    <div class="field">
+      <label data-label="rate">Цена работы</label>
+      <div class="entry"><input type="text" data-field="rate" inputmode="decimal" placeholder="600,00" maxlength="48"><span class="unit">₽/м²</span></div>
+      <p class="error" data-error="rate"></p>
+    </div>
+    <div class="position-total"><span>Стоимость работ</span><output class="line-sum">—</output></div>
+  </section>
+</template>
 <script src="./app.js"></script>
 </body>
 </html>
